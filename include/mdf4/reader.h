@@ -72,6 +72,12 @@ enum class Coverage : std::uint8_t {
     Short,     // Ok, but the source ended first; Outcome::message says why
 };
 
+// What scan() and read() deliver per sample: its physical value, the
+// channel's conversion applied, or its raw value as stored with none applied -
+// an integer exact up to 2^53, a virtual channel's record index. Either way a
+// value the file marks invalid is NaN and the time is the group's axis.
+enum class Values : std::uint8_t { Physical, Raw };
+
 // Borrowed equal-length arrays, valid only during the visitor call.
 struct SampleChunk {
     std::uint64_t firstSample = 0;  // absolute sample index of time[0] and value[0]
@@ -205,7 +211,9 @@ struct Axis {
 // Byte channel (Channel.binary) its raw Bytes through scanBytes() and
 // readBytes(), an array channel (Channel.array) its elements through
 // scanArray() and readArray(), every other decodable channel values through
-// scan() and read(); each pair refuses the other kinds with an Error. A value
+// scan() and read(), physical or raw (Values); each pair refuses the other
+// kinds with an Error, and Values::Raw a string channel under a text-to-value
+// conversion, whose raw values are texts. A value
 // the file marks invalid (its invalidation bit set in row storage — an array
 // element's own bit, cn_inval_bit_pos plus its offset — or the channel's
 // all-values-invalid flag) is delivered at its time as NaN, or as an empty
@@ -240,12 +248,12 @@ public:
     // Visit::ResourceLimit yields ResourceLimit with Resource::Consumer.
     ScanResult scan(std::uint32_t group, std::uint32_t channel, std::uint64_t firstSample,
                     std::uint64_t sampleCount, const Control& control,
-                    const Visitor& visitor) noexcept;
+                    const Visitor& visitor, Values values = Values::Physical) noexcept;
     // read() admits the clamped request against Limits::readValues before it
     // reserves the series, then collects the same traversal.
     ReadResult read(std::uint32_t group, std::uint32_t channel, std::uint64_t firstSample = 0,
                     std::uint64_t sampleCount = std::numeric_limits<std::uint64_t>::max(),
-                    const Control& control = {}) noexcept;
+                    const Control& control = {}, Values values = Values::Physical) noexcept;
 
     // scanText() is scan() for a textual channel, except that a chunk also
     // closes early when its next text would not fit Limits::payloadBytes, so

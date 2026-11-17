@@ -56,7 +56,7 @@ cmake --build build
 |-----------|-------------|
 | `include/` | Public C++ headers (`reader.h`, `extract.h`, `series.h`) |
 | `proto/` | Protobuf schema files (`.proto`) for multi-language binding generation |
-| `examples/` | Example applications (basic summary, JSON export) |
+| `examples/` | Example applications (basic summary, JSON export, record export) |
 
 ## Integration
 
@@ -90,6 +90,10 @@ if (samples.outcome.status == mdf4::Status::Ok) {
 } else {
     // samples.outcome.status and .message, .location naming the channel
 }
+
+// The same values as stored, no conversion applied: an integer exact up to
+// 2^53, the time still the group's axis.
+mdf4::ReadResult raw = reader.read(0, 1, 0, UINT64_MAX, {}, mdf4::Values::Raw);
 
 // A whole channel of any length, in bounded chunks with absolute indices.
 reader.scan(0, 1, 0, UINT64_MAX, {}, [](const mdf4::SampleChunk& chunk) {

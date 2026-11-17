@@ -14,4 +14,7 @@ if(MDF4_BUILD_EXAMPLES)
 
     add_executable(mdf4_json examples/json_export/main.cpp)
     target_link_libraries(mdf4_json PRIVATE mdf4parser::mdf4parser)
+
+    add_executable(mdf4_export examples/record_export/main.cpp)
+    target_link_libraries(mdf4_export PRIVATE mdf4parser::mdf4parser)
 endif()
