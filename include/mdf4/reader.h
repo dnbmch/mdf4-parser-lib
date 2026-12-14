@@ -214,12 +214,13 @@ struct Axis {
 // scan() and read(), physical or raw (Values); each pair refuses the other
 // kinds with an Error, and Values::Raw a string channel under a text-to-value
 // conversion, whose raw values are texts. A value
-// the file marks invalid (its invalidation bit set in row storage — an array
+// the file marks invalid (its row or column invalidation bit set — an array
 // element's own bit, cn_inval_bit_pos plus its offset — or the channel's
 // all-values-invalid flag) is delivered at its time as NaN, or as an empty
 // text or Byte value, and counted in invalidValues, and so is an MLSD sample
-// whose size channel's sample is marked invalid; column storage's
-// invalidation bits are not evaluated. An
+// whose size channel's sample is marked invalid. A column with a declared
+// invalidation bit requires a matching invalidation list (NIL entries mean
+// valid). A missing or malformed list leaves that channel undecodable. An
 // unready reader, an unknown group or channel, a channel outside the read set
 // or unreadable data is an Error; a source whose length or write time changed
 // since opening, checked before and after the traversal, is SourceChanged and

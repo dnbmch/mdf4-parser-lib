@@ -153,7 +153,7 @@ message ChannelGroup {
   // Reader::read may return a shorter series.
   uint64 cycle_count = 4;
   uint32 data_bytes = 5;
-  uint32 inval_bytes = 6;            // Bytes of invalidation bits per record, evaluated in row storage
+  uint32 inval_bytes = 6;            // Bytes of invalidation bits per record, evaluated in row and column storage
   StorageLayout storage = 7;
   bool compressed = 8;               // at least one fragment is a DZBLOCK
   bool remote_master = 9;            // cg_flags bit 3
